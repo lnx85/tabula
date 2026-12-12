@@ -1,0 +1,555 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New dataset",
+        "description": "A dataset is a list of records that share the same fields, such as the feeding times of a pet feeder.",
+        "data": {
+          "name": "Name"
+        }
+      },
+      "menu": {
+        "title": "{name}",
+        "description": "Dataset **{name}**. Fields:\n\n{fields}",
+        "menu_options": {
+          "add_field": "Add a field",
+          "choose_field": "Change a field",
+          "remove_field": "Remove a field",
+          "finish": "Create the dataset"
+        }
+      },
+      "add_field": {
+        "title": "Add a field",
+        "data": {
+          "key": "Key",
+          "label": "Label",
+          "type": "Type",
+          "required": "Required",
+          "is_primary": "Primary field",
+          "is_enable_field": "Enables the record",
+          "expose_as_entity": "Separate entity"
+        },
+        "data_description": {
+          "key": "Used in templates and automations, for example `start`. It cannot be changed later.",
+          "label": "Name shown in forms and in the card.",
+          "required": "Every record must have a value.",
+          "is_primary": "Its value becomes the state of the record entity, and decides its platform (a time field gives a time entity, and so on). Only one field, which must be required.",
+          "is_enable_field": "Only for a boolean field: when false, the record is disabled and its triggers do not fire.",
+          "expose_as_entity": "Also create an entity for this field in every record, with history and native controls."
+        }
+      },
+      "choose_field": {
+        "title": "Change a field",
+        "data": {
+          "key": "Field"
+        }
+      },
+      "edit_field": {
+        "title": "Change a field",
+        "description": "Key `{key}`, type {type}: they cannot be changed. To change them, remove the field and add it again.",
+        "data": {
+          "label": "Label",
+          "required": "Required",
+          "is_primary": "Primary field",
+          "is_enable_field": "Enables the record",
+          "expose_as_entity": "Separate entity"
+        },
+        "data_description": {
+          "label": "Name shown in forms and in the card.",
+          "required": "Every record must have a value.",
+          "is_primary": "Its value becomes the state of the record entity, and decides its platform (a time field gives a time entity, and so on). Only one field, which must be required.",
+          "is_enable_field": "Only for a boolean field: when false, the record is disabled and its triggers do not fire.",
+          "expose_as_entity": "Also create an entity for this field in every record, with history and native controls."
+        }
+      },
+      "remove_field": {
+        "title": "Remove a field",
+        "data": {
+          "key": "Field",
+          "confirm": "Remove the field and its values from all the records"
+        }
+      },
+      "field_time": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_date": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_bool": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_number": {
+        "title": "Field {label}",
+        "data": {
+          "min": "Minimum",
+          "max": "Maximum",
+          "step": "Step",
+          "unit": "Unit of measurement",
+          "mode": "Display mode",
+          "default": "Default value"
+        }
+      },
+      "field_select": {
+        "title": "Field {label}",
+        "data": {
+          "options": "Options",
+          "default": "Default value"
+        }
+      },
+      "field_text": {
+        "title": "Field {label}",
+        "data": {
+          "min": "Minimum length",
+          "max": "Maximum length",
+          "pattern": "Pattern",
+          "default": "Default value"
+        },
+        "data_description": {
+          "pattern": "Regular expression that the whole text must match."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "The key must start with a lowercase letter and contain only lowercase letters, digits and underscores (at most 31 characters).",
+      "reserved_key": "This key or label is reserved: choose another one.",
+      "invalid_type": "Unknown field type.",
+      "enable_not_bool": "Only a boolean field can enable the records.",
+      "primary_not_required": "The primary field must be required.",
+      "primary_exposed": "The primary field is already the record entity: it cannot also be a separate entity.",
+      "no_options": "Enter at least one option.",
+      "duplicate_option": "The options must be different.",
+      "invalid_range": "The minimum must not be greater than the maximum (and text lengths go from 0 to 255).",
+      "invalid_pattern": "The pattern is not a valid regular expression.",
+      "invalid_default": "The default value does not fit the rules of the field.",
+      "no_fields": "Add at least one field.",
+      "duplicate_key": "Another field already has this key.",
+      "duplicate_label": "Another field already has this label.",
+      "multiple_primary": "Only one field can be the primary field.",
+      "multiple_enable": "Only one field can enable the records.",
+      "confirm_required": "Tick the confirmation to remove the field."
+    },
+    "abort": {
+      "already_configured": "A dataset with this name already exists."
+    }
+  },
+  "options": {
+    "step": {
+      "menu": {
+        "title": "{name}",
+        "description": "Dataset **{name}**. Fields:\n\n{fields}",
+        "menu_options": {
+          "add_field": "Add a field",
+          "choose_field": "Change a field",
+          "remove_field": "Remove a field",
+          "settings": "Settings",
+          "save": "Save"
+        }
+      },
+      "add_field": {
+        "title": "Add a field",
+        "data": {
+          "key": "Key",
+          "label": "Label",
+          "type": "Type",
+          "required": "Required",
+          "is_primary": "Primary field",
+          "is_enable_field": "Enables the record",
+          "expose_as_entity": "Separate entity"
+        },
+        "data_description": {
+          "key": "Used in templates and automations, for example `start`. It cannot be changed later.",
+          "label": "Name shown in forms and in the card.",
+          "required": "Every record must have a value.",
+          "is_primary": "Its value becomes the state of the record entity, and decides its platform (a time field gives a time entity, and so on). Only one field, which must be required.",
+          "is_enable_field": "Only for a boolean field: when false, the record is disabled and its triggers do not fire.",
+          "expose_as_entity": "Also create an entity for this field in every record, with history and native controls."
+        }
+      },
+      "choose_field": {
+        "title": "Change a field",
+        "data": {
+          "key": "Field"
+        }
+      },
+      "edit_field": {
+        "title": "Change a field",
+        "description": "Key `{key}`, type {type}: they cannot be changed. To change them, remove the field and add it again.",
+        "data": {
+          "label": "Label",
+          "required": "Required",
+          "is_primary": "Primary field",
+          "is_enable_field": "Enables the record",
+          "expose_as_entity": "Separate entity"
+        },
+        "data_description": {
+          "label": "Name shown in forms and in the card.",
+          "required": "Every record must have a value.",
+          "is_primary": "Its value becomes the state of the record entity, and decides its platform (a time field gives a time entity, and so on). Only one field, which must be required.",
+          "is_enable_field": "Only for a boolean field: when false, the record is disabled and its triggers do not fire.",
+          "expose_as_entity": "Also create an entity for this field in every record, with history and native controls."
+        }
+      },
+      "remove_field": {
+        "title": "Remove a field",
+        "data": {
+          "key": "Field",
+          "confirm": "Remove the field and its values from all the records"
+        }
+      },
+      "field_time": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_date": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_bool": {
+        "title": "Field {label}",
+        "data": {
+          "default": "Default value"
+        }
+      },
+      "field_number": {
+        "title": "Field {label}",
+        "data": {
+          "min": "Minimum",
+          "max": "Maximum",
+          "step": "Step",
+          "unit": "Unit of measurement",
+          "mode": "Display mode",
+          "default": "Default value"
+        }
+      },
+      "field_select": {
+        "title": "Field {label}",
+        "data": {
+          "options": "Options",
+          "default": "Default value"
+        }
+      },
+      "field_text": {
+        "title": "Field {label}",
+        "data": {
+          "min": "Minimum length",
+          "max": "Maximum length",
+          "pattern": "Pattern",
+          "default": "Default value"
+        },
+        "data_description": {
+          "pattern": "Regular expression that the whole text must match."
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "data": {
+          "no_history": "Keep the values out of the history",
+          "admin_only": "Only administrators can edit from the card"
+        },
+        "data_description": {
+          "no_history": "The record entities do not save their `values` and `position` attributes in the history.",
+          "admin_only": "Other users can still see the records."
+        }
+      },
+      "fill_value": {
+        "title": "Value for the existing records",
+        "description": "**{label}** is required and has no default: enter the value to give to the records that already exist."
+      },
+      "confirm_primary": {
+        "title": "The record entities will change",
+        "description": "The primary field changed, so the record entities move to another platform and their entity IDs change (for example from `sensor.feeder_breakfast` to `time.feeder_breakfast`). After saving, a repair lists the automations and scripts that use the old IDs."
+      }
+    },
+    "error": {
+      "invalid_key": "The key must start with a lowercase letter and contain only lowercase letters, digits and underscores (at most 31 characters).",
+      "reserved_key": "This key or label is reserved: choose another one.",
+      "invalid_type": "Unknown field type.",
+      "enable_not_bool": "Only a boolean field can enable the records.",
+      "primary_not_required": "The primary field must be required.",
+      "primary_exposed": "The primary field is already the record entity: it cannot also be a separate entity.",
+      "no_options": "Enter at least one option.",
+      "duplicate_option": "The options must be different.",
+      "invalid_range": "The minimum must not be greater than the maximum (and text lengths go from 0 to 255).",
+      "invalid_pattern": "The pattern is not a valid regular expression.",
+      "invalid_default": "The default value does not fit the rules of the field.",
+      "no_fields": "Add at least one field.",
+      "duplicate_key": "Another field already has this key.",
+      "duplicate_label": "Another field already has this label.",
+      "multiple_primary": "Only one field can be the primary field.",
+      "multiple_enable": "Only one field can enable the records.",
+      "confirm_required": "Tick the confirmation to remove the field.",
+      "required": "This value is required.",
+      "invalid_number": "Enter a number.",
+      "below_min": "The value is below the minimum.",
+      "above_max": "The value is above the maximum.",
+      "invalid_bool": "Enter true or false.",
+      "invalid_time": "Enter a time.",
+      "invalid_date": "Enter a date.",
+      "invalid_option": "Choose one of the options.",
+      "too_short": "The text is too short.",
+      "too_long": "The text is too long.",
+      "pattern_mismatch": "The text does not match the pattern.",
+      "unknown_field": "The dataset has no such field."
+    }
+  },
+  "config_subentries": {
+    "record": {
+      "initiate_flow": {
+        "user": "Add record",
+        "reconfigure": "Edit record"
+      },
+      "entry_type": "Record",
+      "step": {
+        "user": {
+          "title": "New record",
+          "description": "Record of **{dataset}**.",
+          "data": {
+            "name": "Name"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit record",
+          "description": "Record of **{dataset}**.",
+          "data": {
+            "name": "Name"
+          }
+        }
+      },
+      "error": {
+        "required": "This value is required.",
+        "invalid_number": "Enter a number.",
+        "below_min": "The value is below the minimum.",
+        "above_max": "The value is above the maximum.",
+        "invalid_bool": "Enter true or false.",
+        "invalid_time": "Enter a time.",
+        "invalid_date": "Enter a date.",
+        "invalid_option": "Choose one of the options.",
+        "too_short": "The text is too short.",
+        "too_long": "The text is too long.",
+        "pattern_mismatch": "The text does not match the pattern.",
+        "unknown_field": "The dataset has no such field."
+      },
+      "abort": {
+        "not_loaded": "The dataset is not loaded: enable it or check the log."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "items": {
+        "name": "Items"
+      }
+    }
+  },
+  "selector": {
+    "field_type": {
+      "options": {
+        "time": "Time",
+        "number": "Number",
+        "bool": "Boolean",
+        "text": "Text",
+        "select": "Select",
+        "date": "Date"
+      }
+    },
+    "number_mode": {
+      "options": {
+        "box": "Box",
+        "slider": "Slider"
+      }
+    }
+  },
+  "services": {
+    "get_items": {
+      "name": "Get items",
+      "description": "Returns the records of a dataset, in their order.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "only_enabled": {
+          "name": "Only enabled",
+          "description": "Leave out the disabled records."
+        },
+        "record_ids": {
+          "name": "Records",
+          "description": "IDs of the records to return; empty for all."
+        }
+      }
+    },
+    "set_values": {
+      "name": "Set values",
+      "description": "Changes some values of a record.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "record_id": {
+          "name": "Record",
+          "description": "ID of the record."
+        },
+        "values": {
+          "name": "Values",
+          "description": "Values by field key."
+        }
+      }
+    },
+    "add_record": {
+      "name": "Add record",
+      "description": "Adds a record to a dataset and returns its ID.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the record."
+        },
+        "values": {
+          "name": "Values",
+          "description": "Values by field key."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Remove record",
+      "description": "Removes a record from a dataset.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "record_id": {
+          "name": "Record",
+          "description": "ID of the record."
+        }
+      }
+    },
+    "reorder_records": {
+      "name": "Reorder records",
+      "description": "Changes the order of the records of a dataset.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "order": {
+          "name": "Order",
+          "description": "IDs of all the records, in the new order."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "time_reached": {
+      "name": "Record time reached",
+      "description": "Triggers when the time in a field of a record is reached, for every record of a dataset.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "field": {
+          "name": "Field",
+          "description": "Key of the field."
+        },
+        "records": {
+          "name": "Records",
+          "description": "Names or IDs of the records; empty for all."
+        },
+        "offset": {
+          "name": "Offset",
+          "description": "Time to add to the time of the field; negative to trigger earlier."
+        },
+        "respect_enabled": {
+          "name": "Only enabled records",
+          "description": "Do not trigger for disabled records."
+        }
+      }
+    },
+    "value_changed": {
+      "name": "Record value changed",
+      "description": "Triggers when the value of a field changes on a record of a dataset.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "field": {
+          "name": "Field",
+          "description": "Key of the field."
+        },
+        "records": {
+          "name": "Records",
+          "description": "Names or IDs of the records; empty for all."
+        },
+        "from": {
+          "name": "From",
+          "description": "Only when the value was this one."
+        },
+        "to": {
+          "name": "To",
+          "description": "Only when the value becomes this one."
+        }
+      }
+    },
+    "record_enabled_changed": {
+      "name": "Record enabled or disabled",
+      "description": "Triggers when a record of a dataset is enabled or disabled.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "The dataset."
+        },
+        "records": {
+          "name": "Records",
+          "description": "Names or IDs of the records; empty for all."
+        },
+        "to": {
+          "name": "Enabled",
+          "description": "Only when the record becomes enabled (on) or disabled (off)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dataset_not_found": {
+      "message": "Dataset {dataset} not found or not loaded."
+    },
+    "record_not_found": {
+      "message": "Record {record} not found."
+    },
+    "invalid_values": {
+      "message": "Invalid values: {errors}."
+    },
+    "invalid_value": {
+      "message": "Invalid value for {field}: {error}."
+    }
+  },
+  "issues": {
+    "primary_changed": {
+      "title": "Record entities of {dataset} have new IDs",
+      "description": "The primary field of **{dataset}** changed, so its record entities have new entity IDs:\n\n{entities}\n\nThese automations and scripts use the old IDs and need to be updated:\n\n{users}\n\nIgnore this repair when you are done."
+    },
+    "values_adjusted": {
+      "title": "Values of {dataset} were adjusted",
+      "description": "The rules of the fields of **{dataset}** changed, so the values of {count} records were adjusted to fit them (for example a number above the new maximum). Check the records, then ignore this repair."
+    }
+  }
+}

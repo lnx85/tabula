@@ -1,0 +1,37 @@
+{
+  "entity": {
+    "sensor": {
+      "items": {
+        "default": "mdi:table"
+      }
+    }
+  },
+  "services": {
+    "get_items": {
+      "service": "mdi:table-search"
+    },
+    "set_values": {
+      "service": "mdi:table-edit"
+    },
+    "add_record": {
+      "service": "mdi:table-row-plus-after"
+    },
+    "remove_record": {
+      "service": "mdi:table-row-remove"
+    },
+    "reorder_records": {
+      "service": "mdi:sort"
+    }
+  },
+  "triggers": {
+    "time_reached": {
+      "trigger": "mdi:clock-outline"
+    },
+    "value_changed": {
+      "trigger": "mdi:table-edit"
+    },
+    "record_enabled_changed": {
+      "trigger": "mdi:toggle-switch-outline"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+.dataset: &dataset
+  required: true
+  selector:
+    config_entry:
+      integration: tabula
+
+.records: &records
+  required: false
+  selector:
+    text:
+      multiple: true
+
+time_reached:
+  fields:
+    dataset: *dataset
+    field:
+      required: true
+      selector:
+        text:
+    records: *records
+    offset:
+      required: false
+      default:
+        hours: 0
+        minutes: 0
+        seconds: 0
+      selector:
+        duration:
+          allow_negative: true
+    respect_enabled:
+      required: false
+      default: true
+      selector:
+        boolean:
+
+value_changed:
+  fields:
+    dataset: *dataset
+    field:
+      required: true
+      selector:
+        text:
+    records: *records
+    from:
+      required: false
+      selector:
+        text:
+    to:
+      required: false
+      selector:
+        text:
+
+record_enabled_changed:
+  fields:
+    dataset: *dataset
+    records: *records
+    to:
+      required: false
+      selector:
+        boolean:

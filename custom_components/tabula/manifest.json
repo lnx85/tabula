@@ -1,0 +1,14 @@
+{
+    "domain": "tabula",
+    "name": "Tabula",
+    "after_dependencies": ["automation", "script"],
+    "codeowners": ["@lnx85"],
+    "config_flow": true,
+    "dependencies": ["frontend", "http", "websocket_api"],
+    "documentation": "https://github.com/lnx85/tabula",
+    "integration_type": "service",
+    "iot_class": "calculated",
+    "issue_tracker": "https://github.com/lnx85/tabula/issues",
+    "requirements": [],
+    "version": "0.1.0"
+}
