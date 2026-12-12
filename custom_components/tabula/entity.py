@@ -87,9 +87,8 @@ class TabulaEntity(Entity):
     # Write the state again when the record changes
     @callback
     def _handle_event(self, event: Event) -> None:
-        if event.get("record_id") == self.record_id and event["type"] == "updated":
-            self.async_write_ha_state()
-        elif event["type"] == "reordered" and self.is_record:
+        mine = event.get("record_id") == self.record_id and event["type"] == "updated"
+        if mine or (event["type"] == "reordered" and self.is_record):
             self.async_write_ha_state()
 
     # Save a new value of the field
@@ -133,15 +132,21 @@ def async_setup_records(
         else entity_class
     )
 
+    exposed = [
+        field
+        for field in runtime.fields
+        if field.expose_as_entity
+        and not field.is_primary
+        and field.platform == platform
+    ]
+
     # Build the entities of a record
     def build(record_id: str) -> list[Entity]:
-        entities: list[Entity] = []
+        entities: list[Entity] = [
+            entity_class(runtime, record_id, field) for field in exposed
+        ]
         if runtime.record_platform == platform:
-            entities.append(record_class(runtime, record_id, runtime.primary))
-        for field in runtime.fields:
-            if field.expose_as_entity and not field.is_primary:
-                if field.platform == platform:
-                    entities.append(entity_class(runtime, record_id, field))
+            entities.insert(0, record_class(runtime, record_id, runtime.primary))
         return entities
 
     for record_id in runtime.order:

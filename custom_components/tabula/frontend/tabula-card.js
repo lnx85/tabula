@@ -18,7 +18,7 @@ const TEXTS = {
     new_record: 'New record',
     edit_record: 'Edit record',
     delete_record: 'Delete record',
-    confirm_delete: 'Delete "{name}"? This cannot be undone.',
+    confirm_text: 'Delete "{name}"? This cannot be undone.',
     empty: 'No records',
     missing: 'Choose a dataset in the card options',
     not_found: 'Dataset not found',
@@ -64,7 +64,7 @@ const TEXTS = {
     new_record: 'Nuovo record',
     edit_record: 'Modifica record',
     delete_record: 'Elimina record',
-    confirm_delete: 'Eliminare "{name}"? Non si può annullare.',
+    confirm_text: 'Eliminare "{name}"? Non si può annullare.',
     empty: 'Nessun record',
     missing: 'Scegli un dataset nelle opzioni della card',
     not_found: 'Dataset non trovato',
@@ -254,7 +254,7 @@ function translate(hass, key, values = {}) {
 
 // Escape text for HTML
 function escape(value) {
-  return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+  return String(value).replace(/[&<>"']/g, (char) => `&#${char.codePointAt(0)};`);
 }
 
 // Load ha-form and its selectors, which Home Assistant loads on demand
@@ -365,7 +365,7 @@ class TabulaCard extends HTMLElement {
       this._unsubscribe();
       this._dataset = null;
       this._status = 'loading';
-      this._subscribe();
+      void this._subscribe();
     }
     this._render();
   }
@@ -378,7 +378,7 @@ class TabulaCard extends HTMLElement {
       this._form.hass = hass;
     }
     if (first) {
-      this._subscribe();
+      void this._subscribe();
       this._render();
     }
   }
@@ -386,7 +386,7 @@ class TabulaCard extends HTMLElement {
   // Follow the dataset again when the card is shown
   connectedCallback() {
     this._connected = true;
-    this._subscribe();
+    void this._subscribe();
   }
 
   // Stop following the dataset when the card is hidden
@@ -475,7 +475,7 @@ class TabulaCard extends HTMLElement {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="header"><div class="title"></div><button class="add"></button></div><div class="content"></div></ha-card><dialog></dialog>`;
       this._card = this.shadowRoot.querySelector('ha-card');
       this._dialog = this.shadowRoot.querySelector('dialog');
-      this.shadowRoot.querySelector('.add').addEventListener('click', () => this._openForm(null));
+      this.shadowRoot.querySelector('.add').addEventListener('click', () => void this._openForm(null));
       this._dialog.addEventListener('close', () => {
         this._form = null;
       });
@@ -508,37 +508,49 @@ class TabulaCard extends HTMLElement {
 
   // Return the HTML of a record
   _rowHtml(record, index) {
-    const edit = this._canEdit();
-    const reorder = edit && this._config.allow_reorder;
-    const last = this._dataset.records.length - 1;
+    const reorder = this._canEdit() && this._config.allow_reorder;
+    const handle = reorder ? [`<span class="handle" title="${escape(translate(this._hass, 'drag'))}"><ha-icon icon="mdi:drag"></ha-icon></span>`] : [];
+    const parts = [...handle, this._mainHtml(record), this._toggleHtml(record), ...this._buttonsHtml(index, reorder)];
+    const disabled = record.enabled ? '' : ' disabled';
+    return `<li class="row${disabled}" data-id="${escape(record.record_id)}"${reorder ? ' draggable="true"' : ''}>${parts.join('')}</li>`;
+  }
+
+  // Return the HTML of the name and the values of a record
+  _mainHtml(record) {
     const values = this._shownFields()
       .map((field) => `<span><span class="label">${escape(field.label)}:</span> ${escape(formatValue(this._hass, field, record.values[field.key]))}</span>`)
       .join('');
-    const toggle = this._enableField();
-    const parts = [];
-    if (reorder) {
-      parts.push(`<span class="handle" title="${escape(translate(this._hass, 'drag'))}"><ha-icon icon="mdi:drag"></ha-icon></span>`);
-    }
-    const editable = edit && this._config.allow_edit ? ' editable' : '';
+    const editable = this._canEdit() && this._config.allow_edit ? ' editable' : '';
     const name = this._config.show_name ? `<div class="name">${escape(record.name)}</div>` : '';
-    parts.push(`<div class="main${editable}" data-action="edit">${name}<div class="values">${values}</div></div>`);
-    if (toggle) {
-      const checked = record.values[toggle.key] ? ' checked' : '';
-      const tag = customElements.get('ha-switch') ? 'ha-switch' : 'input type="checkbox"';
-      parts.push(`<${tag} data-action="toggle" title="${escape(toggle.label)}"${checked}></${tag.split(' ')[0]}>`);
+    return `<div class="main${editable}" data-action="edit">${name}<div class="values">${values}</div></div>`;
+  }
+
+  // Return the HTML of the switch that enables a record
+  _toggleHtml(record) {
+    const toggle = this._enableField();
+    if (!toggle) {
+      return '';
     }
+    const checked = record.values[toggle.key] ? ' checked' : '';
+    const tag = customElements.get('ha-switch') ? 'ha-switch' : 'input type="checkbox"';
+    return `<${tag} data-action="toggle" title="${escape(toggle.label)}"${checked}></${tag.split(' ')[0]}>`;
+  }
+
+  // Return the HTML of the buttons of a record
+  _buttonsHtml(index, reorder) {
+    const edit = this._canEdit();
+    const last = this._dataset.records.length - 1;
+    const buttons = [];
     if (reorder) {
-      parts.push(this._iconHtml('up', 'mdi:arrow-up', index === 0));
-      parts.push(this._iconHtml('down', 'mdi:arrow-down', index === last));
+      buttons.push(this._iconHtml('up', 'mdi:arrow-up', index === 0), this._iconHtml('down', 'mdi:arrow-down', index === last));
     }
     if (edit && this._config.allow_edit) {
-      parts.push(this._iconHtml('edit', 'mdi:pencil'));
+      buttons.push(this._iconHtml('edit', 'mdi:pencil'));
     }
     if (edit && this._config.allow_delete) {
-      parts.push(this._iconHtml('delete', 'mdi:delete'));
+      buttons.push(this._iconHtml('delete', 'mdi:delete'));
     }
-    const disabled = record.enabled ? '' : ' disabled';
-    return `<li class="row${disabled}" data-id="${escape(record.record_id)}"${reorder ? ' draggable="true"' : ''}>${parts.join('')}</li>`;
+    return buttons;
   }
 
   // Return the HTML of an icon button
@@ -569,12 +581,12 @@ class TabulaCard extends HTMLElement {
       return;
     }
     if (action === 'edit' && this._canEdit() && this._config.allow_edit) {
-      this._openForm(record);
+      void this._openForm(record);
     } else if (action === 'delete') {
       this._delete(record);
     } else if (action === 'toggle') {
       const key = this._enableField().key;
-      this._call({type: `${DOMAIN}/update_record`, record_id: id, values: {[key]: event.target.checked}});
+      void this._call({type: `${DOMAIN}/update_record`, record_id: id, values: {[key]: event.target.checked}});
     } else if (action === 'up' || action === 'down') {
       const index = record.position;
       this._reorder(index, action === 'up' ? index - 1 : index + 1);
@@ -621,7 +633,7 @@ class TabulaCard extends HTMLElement {
     const order = moved(records, from, to);
     this._dataset = {...this._dataset, records: order.map((record, position) => ({...record, position}))};
     this._render();
-    this._call({type: `${DOMAIN}/reorder_records`, order: order.map((record) => record.record_id)});
+    void this._call({type: `${DOMAIN}/reorder_records`, order: order.map((record) => record.record_id)});
   }
 
   // Send a change to Home Assistant and return its result
@@ -647,7 +659,7 @@ class TabulaCard extends HTMLElement {
   // Delete a record, after asking when the options say so
   _delete(record) {
     if (!this._config.confirm_delete) {
-      this._call({type: `${DOMAIN}/delete_record`, record_id: record.record_id});
+      void this._call({type: `${DOMAIN}/delete_record`, record_id: record.record_id});
       return;
     }
     this._showDialog(translate(this._hass, 'delete_record'), null, [
@@ -657,10 +669,10 @@ class TabulaCard extends HTMLElement {
         style: 'danger',
         action: () => {
           this._dialog.close();
-          this._call({type: `${DOMAIN}/delete_record`, record_id: record.record_id});
+          void this._call({type: `${DOMAIN}/delete_record`, record_id: record.record_id});
         },
       },
-    ], translate(this._hass, 'confirm_delete', {name: record.name}));
+    ], translate(this._hass, 'confirm_text', {name: record.name}));
   }
 
   // Fill the dialog and open it
@@ -747,14 +759,14 @@ class TabulaCardEditor extends HTMLElement {
   // Receive the options
   setConfig(config) {
     this._config = config;
-    this._load();
+    void this._load();
     this._render();
   }
 
   // Receive the Home Assistant state
   set hass(hass) {
     this._hass = hass;
-    this._load();
+    void this._load();
     this._render();
   }
 
@@ -809,7 +821,7 @@ class TabulaCardEditor extends HTMLElement {
     });
     this._config = config;
     this.dispatchEvent(new CustomEvent('config-changed', {bubbles: true, composed: true, detail: {config}}));
-    this._load();
+    void this._load();
     this._render();
   }
 

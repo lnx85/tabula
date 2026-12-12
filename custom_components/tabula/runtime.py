@@ -196,9 +196,8 @@ class DatasetRuntime:
         names = self._subentries()
         order = [key for key in self._data["order"] if key in names]
         order += [key for key in names if key not in order]
-        for record_id in list(records):
-            if record_id not in names:
-                records.pop(record_id)
+        for record_id in [key for key in records if key not in names]:
+            records.pop(record_id)
         for record_id in order:
             records[record_id], changed = self._fit(records.get(record_id), fill)
             self.adjusted += changed
@@ -231,7 +230,7 @@ class DatasetRuntime:
     # Tell the listeners about a change
     @callback
     def _notify(self, event: Event) -> None:
-        for listener in list(self._listeners):
+        for listener in self._listeners.copy():
             listener(event)
 
     # Rename the device of a record
@@ -416,7 +415,8 @@ class DatasetRuntime:
         @callback
         def remove() -> None:
             unlisten()
-            for record_id in list(timers):
-                cancel(record_id)
+            for timer in timers.values():
+                timer()
+            timers.clear()
 
         return remove

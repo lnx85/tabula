@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, time
+import math
 import re
 from typing import Any
 
@@ -163,41 +164,67 @@ def record_platform(fields: Iterable[FieldDef]) -> str:
     return primary.platform if primary else "sensor"
 
 
-# Check a field on its own
-def _validate_field(item: FieldDef) -> None:
-    if not KEY_PATTERN.match(item.key):
-        raise SchemaError("invalid_key", item.key)
-    if item.key in RESERVED_KEYS or item.label.strip().lower() in RESERVED_KEYS:
-        raise SchemaError("reserved_key", item.key)
-    if item.type not in FIELD_TYPES:
-        raise SchemaError("invalid_type", item.key)
-    if item.is_enable_field and item.type != TYPE_BOOL:
-        raise SchemaError("enable_not_bool", item.key)
-    if item.is_primary and not item.required:
-        raise SchemaError("primary_not_required", item.key)
-    if item.is_primary and item.expose_as_entity:
-        raise SchemaError("primary_exposed", item.key)
-    if item.type == TYPE_SELECT and not item.options:
-        raise SchemaError("no_options", item.key)
-    if item.type == TYPE_SELECT and len(set(item.options)) != len(item.options):
-        raise SchemaError("duplicate_option", item.key)
-    if item.min is not None and item.max is not None and item.min > item.max:
-        raise SchemaError("invalid_range", item.key)
-    if item.type == TYPE_TEXT and (
+# Return the code of the first broken rule about the identity and flags of a field
+def _identity_error(item: FieldDef) -> str | None:
+    rules = (
+        (not KEY_PATTERN.match(item.key), "invalid_key"),
+        (
+            item.key in RESERVED_KEYS or item.label.strip().lower() in RESERVED_KEYS,
+            "reserved_key",
+        ),
+        (item.type not in FIELD_TYPES, "invalid_type"),
+        (item.is_enable_field and item.type != TYPE_BOOL, "enable_not_bool"),
+        (item.is_primary and not item.required, "primary_not_required"),
+        (item.is_primary and item.expose_as_entity, "primary_exposed"),
+    )
+    return next((code for broken, code in rules if broken), None)
+
+
+# Return the code of the first broken rule about the limits of a field
+def _limits_error(item: FieldDef) -> str | None:
+    is_select = item.type == TYPE_SELECT
+    text_out_of_range = item.type == TYPE_TEXT and (
         (item.min is not None and item.min < 0)
         or (item.max is not None and item.max > TEXT_MAX)
-    ):
-        raise SchemaError("invalid_range", item.key)
-    if item.pattern:
-        try:
-            re.compile(item.pattern)
-        except re.error as err:
-            raise SchemaError("invalid_pattern", item.key) from err
-    if item.default is not None:
-        try:
-            coerce_value(item, item.default)
-        except FieldValueError as err:
-            raise SchemaError("invalid_default", item.key) from err
+    )
+    rules = (
+        (is_select and not item.options, "no_options"),
+        (is_select and len(set(item.options)) != len(item.options), "duplicate_option"),
+        (
+            item.min is not None and item.max is not None and item.min > item.max,
+            "invalid_range",
+        ),
+        (text_out_of_range, "invalid_range"),
+    )
+    return next((code for broken, code in rules if broken), None)
+
+
+# Tell whether a regular expression compiles
+def _valid_pattern(pattern: str) -> bool:
+    try:
+        re.compile(pattern)
+    except re.error:
+        return False
+    return True
+
+
+# Tell whether the default of a field fits its rules
+def _valid_default(item: FieldDef) -> bool:
+    try:
+        coerce_value(item, item.default)
+    except FieldValueError:
+        return False
+    return True
+
+
+# Check a field on its own
+def _validate_field(item: FieldDef) -> None:
+    if code := _identity_error(item) or _limits_error(item):
+        raise SchemaError(code, item.key)
+    if item.pattern and not _valid_pattern(item.pattern):
+        raise SchemaError("invalid_pattern", item.key)
+    if item.default is not None and not _valid_default(item):
+        raise SchemaError("invalid_default", item.key)
 
 
 # Check the rules of a whole schema
@@ -228,7 +255,7 @@ def _number(value: Any) -> int | float:
         number = float(value)
     except (TypeError, ValueError) as err:
         raise FieldValueError("invalid_number") from err
-    if number != number or number in (float("inf"), float("-inf")):
+    if not math.isfinite(number):
         raise FieldValueError("invalid_number")
     return int(number) if number.is_integer() else number
 
@@ -276,9 +303,38 @@ def _date(value: Any) -> str:
     return parsed.isoformat()
 
 
+# Return a number that respects the limits of its field
+def _limited_number(item: FieldDef, value: Any) -> int | float:
+    number = _number(value)
+    if item.min is not None and number < item.min:
+        raise FieldValueError("below_min")
+    if item.max is not None and number > item.max:
+        raise FieldValueError("above_max")
+    return number
+
+
+# Return an option of a select field
+def _option(item: FieldDef, value: Any) -> str:
+    if str(value) not in item.options:
+        raise FieldValueError("invalid_option")
+    return str(value)
+
+
+# Return a text that respects the rules of its field
+def _text(item: FieldDef, value: Any) -> str:
+    text = str(value)
+    if item.min is not None and len(text) < item.min:
+        raise FieldValueError("too_short")
+    if len(text) > (item.max if item.max is not None else TEXT_MAX):
+        raise FieldValueError("too_long")
+    if item.pattern and not re.fullmatch(item.pattern, text):
+        raise FieldValueError("pattern_mismatch")
+    return text
+
+
 # Check a value against its field and return it in its stored form
 def coerce_value(item: FieldDef, value: Any) -> Any:
-    if value is None or (isinstance(value, str) and value == ""):
+    if value is None or value == "":
         if item.required:
             raise FieldValueError("required")
         return None
@@ -289,24 +345,10 @@ def coerce_value(item: FieldDef, value: Any) -> Any:
     if item.type == TYPE_DATE:
         return _date(value)
     if item.type == TYPE_NUMBER:
-        number = _number(value)
-        if item.min is not None and number < item.min:
-            raise FieldValueError("below_min")
-        if item.max is not None and number > item.max:
-            raise FieldValueError("above_max")
-        return number
+        return _limited_number(item, value)
     if item.type == TYPE_SELECT:
-        if str(value) not in item.options:
-            raise FieldValueError("invalid_option")
-        return str(value)
-    text = str(value)
-    if item.min is not None and len(text) < item.min:
-        raise FieldValueError("too_short")
-    if len(text) > (item.max if item.max is not None else TEXT_MAX):
-        raise FieldValueError("too_long")
-    if item.pattern and not re.fullmatch(item.pattern, text):
-        raise FieldValueError("pattern_mismatch")
-    return text
+        return _option(item, value)
+    return _text(item, value)
 
 
 # Return the value of a field for a new record
@@ -341,25 +383,37 @@ def validate_values(
     return result
 
 
+# Return a value that fits its field, or None when none does
+def _try_coerce(item: FieldDef, value: Any) -> Any:
+    try:
+        return coerce_value(item, value)
+    except FieldValueError:
+        return None
+
+
+# Return a number moved inside the limits of its field
+def _clamp(item: FieldDef, value: int | float) -> Any:
+    if item.min is not None and value < item.min:
+        return _number(item.min)
+    if item.max is not None and value > item.max:
+        return _number(item.max)
+    return None
+
+
 # Fit a stored value into the current rules of its field
 def fit_value(item: FieldDef, value: Any) -> Any:
     try:
         return coerce_value(item, value)
     except FieldValueError:
         pass
+    fitted = None
     if item.type == TYPE_NUMBER and isinstance(value, (int, float)):
-        if item.min is not None and value < item.min:
-            return _number(item.min)
-        if item.max is not None and value > item.max:
-            return _number(item.max)
-    if item.type == TYPE_TEXT and isinstance(value, str):
-        limit = item.max if item.max is not None else TEXT_MAX
-        if len(value) > limit:
-            try:
-                return coerce_value(item, value[:limit])
-            except FieldValueError:
-                pass
-    return default_value(item)
+        fitted = _clamp(item, value)
+    elif item.type == TYPE_TEXT and isinstance(value, str):
+        fitted = _try_coerce(
+            item, value[: item.max if item.max is not None else TEXT_MAX]
+        )
+    return default_value(item) if fitted is None else fitted
 
 
 # Return a stored time as a time object

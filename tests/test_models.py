@@ -80,8 +80,9 @@ def test_valid_schema() -> None:
     ],
 )
 def test_schema_errors(fields: list[dict], code: str) -> None:
+    parsed = parse_fields(fields)
     with pytest.raises(SchemaError) as err:
-        validate_schema(parse_fields(fields))
+        validate_schema(parsed)
     assert err.value.code == code
 
 
@@ -130,8 +131,9 @@ def test_coerce(data: dict, value, expected) -> None:
     ],
 )
 def test_coerce_errors(data: dict, value, code: str) -> None:
+    field = make(data)
     with pytest.raises(FieldValueError) as err:
-        coerce_value(make(data), value)
+        coerce_value(field, value)
     assert err.value.code == code
 
 
