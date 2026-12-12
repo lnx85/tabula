@@ -1,0 +1,555 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuovo dataset",
+        "description": "Un dataset è un elenco di record con gli stessi campi, come gli orari di un distributore di cibo per animali.",
+        "data": {
+          "name": "Nome"
+        }
+      },
+      "menu": {
+        "title": "{name}",
+        "description": "Dataset **{name}**. Campi:\n\n{fields}",
+        "menu_options": {
+          "add_field": "Aggiungi un campo",
+          "choose_field": "Modifica un campo",
+          "remove_field": "Rimuovi un campo",
+          "finish": "Crea il dataset"
+        }
+      },
+      "add_field": {
+        "title": "Aggiungi un campo",
+        "data": {
+          "key": "Chiave",
+          "label": "Etichetta",
+          "type": "Tipo",
+          "required": "Obbligatorio",
+          "is_primary": "Campo principale",
+          "is_enable_field": "Abilita il record",
+          "expose_as_entity": "Entità separata"
+        },
+        "data_description": {
+          "key": "Usata nei template e nelle automazioni, per esempio `inizio`. Non si può cambiare in seguito.",
+          "label": "Nome mostrato nei moduli e nella card.",
+          "required": "Ogni record deve avere un valore.",
+          "is_primary": "Il suo valore diventa lo stato dell'entità del record e ne decide la piattaforma (un campo orario dà un'entità time, e così via). Un solo campo, che deve essere obbligatorio.",
+          "is_enable_field": "Solo per un campo booleano: quando è falso, il record è disattivato e i suoi trigger non scattano.",
+          "expose_as_entity": "Crea anche un'entità per questo campo in ogni record, con storico e controlli nativi."
+        }
+      },
+      "choose_field": {
+        "title": "Modifica un campo",
+        "data": {
+          "key": "Campo"
+        }
+      },
+      "edit_field": {
+        "title": "Modifica un campo",
+        "description": "Chiave `{key}`, tipo {type}: non si possono cambiare. Per cambiarli, rimuovi il campo e aggiungilo di nuovo.",
+        "data": {
+          "label": "Etichetta",
+          "required": "Obbligatorio",
+          "is_primary": "Campo principale",
+          "is_enable_field": "Abilita il record",
+          "expose_as_entity": "Entità separata"
+        },
+        "data_description": {
+          "label": "Nome mostrato nei moduli e nella card.",
+          "required": "Ogni record deve avere un valore.",
+          "is_primary": "Il suo valore diventa lo stato dell'entità del record e ne decide la piattaforma (un campo orario dà un'entità time, e così via). Un solo campo, che deve essere obbligatorio.",
+          "is_enable_field": "Solo per un campo booleano: quando è falso, il record è disattivato e i suoi trigger non scattano.",
+          "expose_as_entity": "Crea anche un'entità per questo campo in ogni record, con storico e controlli nativi."
+        }
+      },
+      "remove_field": {
+        "title": "Rimuovi un campo",
+        "data": {
+          "key": "Campo",
+          "confirm": "Rimuovi il campo e i suoi valori da tutti i record"
+        }
+      },
+      "field_time": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_date": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_bool": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_number": {
+        "title": "Campo {label}",
+        "data": {
+          "min": "Minimo",
+          "max": "Massimo",
+          "step": "Passo",
+          "unit": "Unità di misura",
+          "mode": "Modalità di visualizzazione",
+          "default": "Valore predefinito"
+        }
+      },
+      "field_select": {
+        "title": "Campo {label}",
+        "data": {
+          "options": "Opzioni",
+          "default": "Valore predefinito"
+        }
+      },
+      "field_text": {
+        "title": "Campo {label}",
+        "data": {
+          "min": "Lunghezza minima",
+          "max": "Lunghezza massima",
+          "pattern": "Pattern",
+          "default": "Valore predefinito"
+        },
+        "data_description": {
+          "pattern": "Espressione regolare che tutto il testo deve rispettare."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "La chiave deve iniziare con una lettera minuscola e contenere solo lettere minuscole, cifre e trattini bassi (al massimo 31 caratteri).",
+      "reserved_key": "Questa chiave o etichetta è riservata: scegline un'altra.",
+      "invalid_type": "Tipo di campo sconosciuto.",
+      "enable_not_bool": "Solo un campo booleano può abilitare i record.",
+      "primary_not_required": "Il campo principale deve essere obbligatorio.",
+      "primary_exposed": "Il campo principale è già l'entità del record: non può essere anche un'entità separata.",
+      "no_options": "Inserisci almeno un'opzione.",
+      "duplicate_option": "Le opzioni devono essere diverse tra loro.",
+      "invalid_range": "Il minimo non può superare il massimo (e le lunghezze del testo vanno da 0 a 255).",
+      "invalid_pattern": "Il pattern non è un'espressione regolare valida.",
+      "invalid_default": "Il valore predefinito non rispetta le regole del campo.",
+      "no_fields": "Aggiungi almeno un campo.",
+      "duplicate_key": "Un altro campo ha già questa chiave.",
+      "duplicate_label": "Un altro campo ha già questa etichetta.",
+      "multiple_primary": "Solo un campo può essere il campo principale.",
+      "multiple_enable": "Solo un campo può abilitare i record.",
+      "confirm_required": "Spunta la conferma per rimuovere il campo."
+    },
+    "abort": {
+      "already_configured": "Esiste già un dataset con questo nome."
+    }
+  },
+  "options": {
+    "step": {
+      "menu": {
+        "title": "{name}",
+        "description": "Dataset **{name}**. Campi:\n\n{fields}",
+        "menu_options": {
+          "add_field": "Aggiungi un campo",
+          "choose_field": "Modifica un campo",
+          "remove_field": "Rimuovi un campo",
+          "settings": "Impostazioni",
+          "save": "Salva"
+        }
+      },
+      "add_field": {
+        "title": "Aggiungi un campo",
+        "data": {
+          "key": "Chiave",
+          "label": "Etichetta",
+          "type": "Tipo",
+          "required": "Obbligatorio",
+          "is_primary": "Campo principale",
+          "is_enable_field": "Abilita il record",
+          "expose_as_entity": "Entità separata"
+        },
+        "data_description": {
+          "key": "Usata nei template e nelle automazioni, per esempio `inizio`. Non si può cambiare in seguito.",
+          "label": "Nome mostrato nei moduli e nella card.",
+          "required": "Ogni record deve avere un valore.",
+          "is_primary": "Il suo valore diventa lo stato dell'entità del record e ne decide la piattaforma (un campo orario dà un'entità time, e così via). Un solo campo, che deve essere obbligatorio.",
+          "is_enable_field": "Solo per un campo booleano: quando è falso, il record è disattivato e i suoi trigger non scattano.",
+          "expose_as_entity": "Crea anche un'entità per questo campo in ogni record, con storico e controlli nativi."
+        }
+      },
+      "choose_field": {
+        "title": "Modifica un campo",
+        "data": {
+          "key": "Campo"
+        }
+      },
+      "edit_field": {
+        "title": "Modifica un campo",
+        "description": "Chiave `{key}`, tipo {type}: non si possono cambiare. Per cambiarli, rimuovi il campo e aggiungilo di nuovo.",
+        "data": {
+          "label": "Etichetta",
+          "required": "Obbligatorio",
+          "is_primary": "Campo principale",
+          "is_enable_field": "Abilita il record",
+          "expose_as_entity": "Entità separata"
+        },
+        "data_description": {
+          "label": "Nome mostrato nei moduli e nella card.",
+          "required": "Ogni record deve avere un valore.",
+          "is_primary": "Il suo valore diventa lo stato dell'entità del record e ne decide la piattaforma (un campo orario dà un'entità time, e così via). Un solo campo, che deve essere obbligatorio.",
+          "is_enable_field": "Solo per un campo booleano: quando è falso, il record è disattivato e i suoi trigger non scattano.",
+          "expose_as_entity": "Crea anche un'entità per questo campo in ogni record, con storico e controlli nativi."
+        }
+      },
+      "remove_field": {
+        "title": "Rimuovi un campo",
+        "data": {
+          "key": "Campo",
+          "confirm": "Rimuovi il campo e i suoi valori da tutti i record"
+        }
+      },
+      "field_time": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_date": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_bool": {
+        "title": "Campo {label}",
+        "data": {
+          "default": "Valore predefinito"
+        }
+      },
+      "field_number": {
+        "title": "Campo {label}",
+        "data": {
+          "min": "Minimo",
+          "max": "Massimo",
+          "step": "Passo",
+          "unit": "Unità di misura",
+          "mode": "Modalità di visualizzazione",
+          "default": "Valore predefinito"
+        }
+      },
+      "field_select": {
+        "title": "Campo {label}",
+        "data": {
+          "options": "Opzioni",
+          "default": "Valore predefinito"
+        }
+      },
+      "field_text": {
+        "title": "Campo {label}",
+        "data": {
+          "min": "Lunghezza minima",
+          "max": "Lunghezza massima",
+          "pattern": "Pattern",
+          "default": "Valore predefinito"
+        },
+        "data_description": {
+          "pattern": "Espressione regolare che tutto il testo deve rispettare."
+        }
+      },
+      "settings": {
+        "title": "Impostazioni",
+        "data": {
+          "no_history": "Non registrare i valori nello storico",
+          "admin_only": "Solo gli amministratori possono modificare dalla card"
+        },
+        "data_description": {
+          "no_history": "Le entità dei record non salvano nello storico gli attributi `values` e `position`.",
+          "admin_only": "Gli altri utenti possono comunque vedere i record."
+        }
+      },
+      "fill_value": {
+        "title": "Valore per i record esistenti",
+        "description": "**{label}** è obbligatorio e non ha un valore predefinito: inserisci il valore da dare ai record che esistono già."
+      },
+      "confirm_primary": {
+        "title": "Le entità dei record cambieranno",
+        "description": "Il campo principale è cambiato, quindi le entità dei record passano a un'altra piattaforma e i loro ID cambiano (per esempio da `sensor.erogatore_colazione` a `time.erogatore_colazione`). Dopo il salvataggio, una riparazione elenca le automazioni e gli script che usano i vecchi ID."
+      }
+    },
+    "error": {
+      "invalid_key": "La chiave deve iniziare con una lettera minuscola e contenere solo lettere minuscole, cifre e trattini bassi (al massimo 31 caratteri).",
+      "reserved_key": "Questa chiave o etichetta è riservata: scegline un'altra.",
+      "invalid_type": "Tipo di campo sconosciuto.",
+      "enable_not_bool": "Solo un campo booleano può abilitare i record.",
+      "primary_not_required": "Il campo principale deve essere obbligatorio.",
+      "primary_exposed": "Il campo principale è già l'entità del record: non può essere anche un'entità separata.",
+      "no_options": "Inserisci almeno un'opzione.",
+      "duplicate_option": "Le opzioni devono essere diverse tra loro.",
+      "invalid_range": "Il minimo non può superare il massimo (e le lunghezze del testo vanno da 0 a 255).",
+      "invalid_pattern": "Il pattern non è un'espressione regolare valida.",
+      "invalid_default": "Il valore predefinito non rispetta le regole del campo.",
+      "no_fields": "Aggiungi almeno un campo.",
+      "duplicate_key": "Un altro campo ha già questa chiave.",
+      "duplicate_label": "Un altro campo ha già questa etichetta.",
+      "multiple_primary": "Solo un campo può essere il campo principale.",
+      "multiple_enable": "Solo un campo può abilitare i record.",
+      "confirm_required": "Spunta la conferma per rimuovere il campo.",
+      "required": "Questo valore è obbligatorio.",
+      "invalid_number": "Inserisci un numero.",
+      "below_min": "Il valore è sotto il minimo.",
+      "above_max": "Il valore è sopra il massimo.",
+      "invalid_bool": "Inserisci vero o falso.",
+      "invalid_time": "Inserisci un orario.",
+      "invalid_date": "Inserisci una data.",
+      "invalid_option": "Scegli una delle opzioni.",
+      "too_short": "Il testo è troppo corto.",
+      "too_long": "Il testo è troppo lungo.",
+      "pattern_mismatch": "Il testo non rispetta il pattern.",
+      "unknown_field": "Il dataset non ha questo campo."
+    }
+  },
+  "config_subentries": {
+    "record": {
+      "initiate_flow": {
+        "user": "Aggiungi record",
+        "reconfigure": "Modifica record"
+      },
+      "entry_type": "Record",
+      "step": {
+        "user": {
+          "title": "Nuovo record",
+          "description": "Record di **{dataset}**.",
+          "data": {
+            "name": "Nome"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifica record",
+          "description": "Record di **{dataset}**.",
+          "data": {
+            "name": "Nome"
+          }
+        }
+      },
+      "error": {
+        "required": "Questo valore è obbligatorio.",
+        "invalid_number": "Inserisci un numero.",
+        "below_min": "Il valore è sotto il minimo.",
+        "above_max": "Il valore è sopra il massimo.",
+        "invalid_bool": "Inserisci vero o falso.",
+        "invalid_time": "Inserisci un orario.",
+        "invalid_date": "Inserisci una data.",
+        "invalid_option": "Scegli una delle opzioni.",
+        "too_short": "Il testo è troppo corto.",
+        "too_long": "Il testo è troppo lungo.",
+        "pattern_mismatch": "Il testo non rispetta il pattern.",
+        "unknown_field": "Il dataset non ha questo campo."
+      },
+      "abort": {
+        "not_loaded": "Il dataset non è caricato: abilitalo o controlla il log."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "items": {
+        "name": "Elementi"
+      }
+    }
+  },
+  "selector": {
+    "field_type": {
+      "options": {
+        "time": "Orario",
+        "number": "Numero",
+        "bool": "Booleano",
+        "text": "Testo",
+        "select": "Selezione",
+        "date": "Data"
+      }
+    },
+    "number_mode": {
+      "options": {
+        "box": "Casella",
+        "slider": "Cursore"
+      }
+    }
+  },
+  "services": {
+    "get_items": {
+      "name": "Ottieni elementi",
+      "description": "Restituisce i record di un dataset, nel loro ordine.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "only_enabled": {
+          "name": "Solo abilitati",
+          "description": "Escludi i record disattivati."
+        },
+        "record_ids": {
+          "name": "Record",
+          "description": "ID dei record da restituire; vuoto per tutti."
+        }
+      }
+    },
+    "set_values": {
+      "name": "Imposta valori",
+      "description": "Cambia alcuni valori di un record.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "record_id": {
+          "name": "Record",
+          "description": "ID del record."
+        },
+        "values": {
+          "name": "Valori",
+          "description": "Valori per chiave del campo."
+        }
+      }
+    },
+    "add_record": {
+      "name": "Aggiungi record",
+      "description": "Aggiunge un record a un dataset e ne restituisce l'ID.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome del record."
+        },
+        "values": {
+          "name": "Valori",
+          "description": "Valori per chiave del campo."
+        }
+      }
+    },
+    "remove_record": {
+      "name": "Rimuovi record",
+      "description": "Rimuove un record da un dataset.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "record_id": {
+          "name": "Record",
+          "description": "ID del record."
+        }
+      }
+    },
+    "reorder_records": {
+      "name": "Riordina record",
+      "description": "Cambia l'ordine dei record di un dataset.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "order": {
+          "name": "Ordine",
+          "description": "ID di tutti i record, nel nuovo ordine."
+        }
+      }
+    }
+  },
+  "triggers": {
+    "time_reached": {
+      "name": "Orario del record raggiunto",
+      "description": "Si attiva quando viene raggiunto l'orario di un campo di un record, per ogni record di un dataset.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "field": {
+          "name": "Campo",
+          "description": "Chiave del campo."
+        },
+        "records": {
+          "name": "Record",
+          "description": "Nomi o ID dei record; vuoto per tutti."
+        },
+        "offset": {
+          "name": "Scostamento",
+          "description": "Tempo da aggiungere all'orario del campo; negativo per attivarsi prima."
+        },
+        "respect_enabled": {
+          "name": "Solo record abilitati",
+          "description": "Non attivarti per i record disattivati."
+        }
+      }
+    },
+    "value_changed": {
+      "name": "Valore del record cambiato",
+      "description": "Si attiva quando cambia il valore di un campo in un record di un dataset.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "field": {
+          "name": "Campo",
+          "description": "Chiave del campo."
+        },
+        "records": {
+          "name": "Record",
+          "description": "Nomi o ID dei record; vuoto per tutti."
+        },
+        "from": {
+          "name": "Da",
+          "description": "Solo quando il valore era questo."
+        },
+        "to": {
+          "name": "A",
+          "description": "Solo quando il valore diventa questo."
+        }
+      }
+    },
+    "record_enabled_changed": {
+      "name": "Record abilitato o disattivato",
+      "description": "Si attiva quando un record di un dataset viene abilitato o disattivato.",
+      "fields": {
+        "dataset": {
+          "name": "Dataset",
+          "description": "Il dataset."
+        },
+        "records": {
+          "name": "Record",
+          "description": "Nomi o ID dei record; vuoto per tutti."
+        },
+        "to": {
+          "name": "Abilitato",
+          "description": "Solo quando il record viene abilitato (attivo) o disattivato (non attivo)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "dataset_not_found": {
+      "message": "Dataset {dataset} non trovato o non caricato."
+    },
+    "record_not_found": {
+      "message": "Record {record} non trovato."
+    },
+    "invalid_values": {
+      "message": "Valori non validi: {errors}."
+    },
+    "invalid_value": {
+      "message": "Valore non valido per {field}: {error}."
+    }
+  },
+  "issues": {
+    "primary_changed": {
+      "title": "Le entità dei record di {dataset} hanno nuovi ID",
+      "description": "Il campo principale di **{dataset}** è cambiato, quindi le entità dei suoi record hanno nuovi ID:\n\n{entities}\n\nQueste automazioni e questi script usano i vecchi ID e vanno aggiornati:\n\n{users}\n\nIgnora questa riparazione quando hai finito."
+    },
+    "values_adjusted": {
+      "title": "I valori di {dataset} sono stati adattati",
+      "description": "Le regole dei campi di **{dataset}** sono cambiate, quindi i valori di {count} record sono stati adattati (per esempio un numero sopra il nuovo massimo). Controlla i record, poi ignora questa riparazione."
+    }
+  }
+}

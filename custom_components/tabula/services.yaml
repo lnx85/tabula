@@ -1,0 +1,73 @@
+get_items:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: tabula
+    only_enabled:
+      default: false
+      selector:
+        boolean:
+    record_ids:
+      selector:
+        text:
+          multiple: true
+
+set_values:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: tabula
+    record_id:
+      required: true
+      selector:
+        text:
+    values:
+      required: true
+      example: '{"start": "08:00:00", "quantity": 30}'
+      selector:
+        object:
+
+add_record:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: tabula
+    name:
+      required: true
+      selector:
+        text:
+    values:
+      example: '{"start": "08:00:00", "quantity": 30}'
+      selector:
+        object:
+
+remove_record:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: tabula
+    record_id:
+      required: true
+      selector:
+        text:
+
+reorder_records:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: tabula
+    order:
+      required: true
+      selector:
+        text:
+          multiple: true
